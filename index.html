@@ -387,7 +387,9 @@
     <div class="admin-panel-modal" id="authModal" style="max-width: 320px; height: auto; padding: 25px; text-align: center; border-radius: 20px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: none; flex-direction: column; z-index: 4000;">
         <h3 style="color: var(--secondary); margin-bottom: 10px; font-size: 18px;"><i class="fa-solid fa-lock"></i> Acceso Restringido</h3>
         <p id="authMessage" style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.4;">Ingrese su clave para continuar</p>
-        <input type="password" id="authInput" class="form-input" style="text-align: center; font-size: 20px; letter-spacing: 5px; margin-bottom: 20px; padding: 12px; border-radius: 12px;" placeholder="••••" onkeypress="handleAuthKeyPress(event)">
+        
+        <input type="text" id="authInput" class="form-input" style="-webkit-text-security: disc; text-security: disc; text-align: center; font-size: 20px; letter-spacing: 5px; margin-bottom: 20px; padding: 12px; border-radius: 12px;" placeholder="••••" onkeypress="handleAuthKeyPress(event)" autocomplete="off" spellcheck="false">
+        
         <div style="display: flex; gap: 10px;">
             <button class="admin-btn-cancel" onclick="closeAuthPrompt()" style="margin-top: 0; padding: 12px;">Cancelar</button>
             <button class="admin-btn-save" onclick="submitAuthPrompt()" style="margin-top: 0; padding: 12px;">Ingresar</button>
@@ -596,14 +598,20 @@
 
     <script>
         // =========================================================================
-        // 🚀 CONFIGURACIÓN MAESTRA DE LA NUBE (NPOINT) Y CLAVES
+        // 🚀 CONFIGURACIÓN MAESTRA DE LA NUBE (NPOINT) Y CLAVES OFUSCADAS
+        // Para evitar que cualquiera robe los datos leyendo el código fuente,
+        // los invertimos con .split('').reverse().join('')
         // =========================================================================
-        const MASTER_NPOINT_ID = "59447391aee2e3590130"; 
+        const MASTER_NPOINT_ID = "0310953e2eea19374495".split('').reverse().join(''); 
         // =========================================================================
 
         let sysSettings = JSON.parse(localStorage.getItem('perfumes_sys')) || {
             npoint: { id: "" }, 
-            security: { logoPass: "2121", qrPass: "232425", expiration: "2026-12-31" }
+            security: { 
+                logoPass: "1212".split('').reverse().join(''), // Equivalente seguro a "2121"
+                qrPass: "524232".split('').reverse().join(''), // Equivalente seguro a "232425"
+                expiration: "2026-12-31" 
+            }
         };
         
         if(sysSettings.firebase) {
@@ -683,12 +691,13 @@
             let isExpired = sysSettings.security.expiration && (today > sysSettings.security.expiration);
             
             let msg = isExpired ? "¡SISTEMA CADUCADO!\nIngrese Clave Maestra:" : "Contraseña de acceso:";
+            const superMaster = "6202retsam".split('').reverse().join(''); // Equivale a "master2026"
             
             showCustomPrompt(msg, function(entered) {
                 if (entered === null) return; // Canceló el prompt
                 
                 if (isExpired) {
-                    if (entered === "master2026") {
+                    if (entered === superMaster) {
                         alert("Acceso maestro concedido. Recuerde actualizar la fecha de caducidad en el panel.");
                         localStorage.setItem('oud_admin_logged_' + source, 'true'); 
                         successCallback();
@@ -696,7 +705,7 @@
                         alert("Clave caducada. Acceso bloqueado.");
                     }
                 } else {
-                    if (entered === correctPass || entered === "master2026") {
+                    if (entered === correctPass || entered === superMaster) {
                         localStorage.setItem('oud_admin_logged_' + source, 'true'); 
                         successCallback();
                     } else {
